@@ -1,0 +1,47 @@
+{
+  // Python: only the bench sources, never the generated env/sites trees
+  "python.analysis.exclude": ["**/node_modules/**", "**/env/**", "**/sites/assets/**"],
+  "python.analysis.typeCheckingMode": "off",
+  "editor.formatOnSave": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/env/**": true,
+    "**/logs/**": true,
+    "**/sites/assets/**": true,
+    "**/.git/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/env": true,
+    "**/sites/assets": true
+  },
+  "editor.tabSize": 4,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
+  "[javascript]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.tabSize": 2
+  },
+  "sqltools.connections": [
+    {
+      "name": "frappe-bench dev db",
+      "driver": "MariaDB",
+      "server": "localhost",
+      "port": 3307,
+      "username": "root",
+      "password": "admin",
+      "mysqlOptions": {
+        "authProtocol": "default"
+      },
+      "previewLimit": 50
+    }
+  ]
+}

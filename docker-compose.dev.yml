@@ -1,0 +1,94 @@
+# =============================================================================
+# Development stack: MariaDB 11.8 + Redis + a bench dev container.
+# The repository root IS the bench: it is bind-mounted into the container,
+# so everything (apps/, sites/, env/) stays in your project folder.
+#
+# Usage:   make dev        # start the stack
+#          make bootstrap  # first run: init bench + fetch frappe & erpnext
+#          make dev-shell  # open a shell inside the bench container
+#          make dev-down   # stop the stack
+#
+# Full documentation: README.md
+# =============================================================================
+
+name: frappe-bench-dev
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    # Flags required by Frappe v16 (incl. MariaDB 11.8 specific setting)
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      # Published on 3307 by default so it does not clash with a local MySQL.
+      # Any DB GUI (VS Code SQLTools, DBeaver, ...) can connect on localhost:3307
+      - "${DB_PUBLISH_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 5s
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis-cache:
+    image: redis:6.2-alpine
+    restart: unless-stopped
+
+  redis-queue:
+    image: redis:6.2-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-queue-data:/data
+
+  bench:
+    image: ${BENCH_IMAGE:-frappe/bench:latest}
+    restart: unless-stopped
+    command: sleep infinity
+    working_dir: /home/frappe/frappe-bench
+    volumes:
+      # The whole repository is the bench
+      - .:/home/frappe/frappe-bench
+    ports:
+      - "${DEV_WEB_PORT:-8000}:8000"       # bench serve / web server
+      - "${DEV_SOCKETIO_PORT:-9000}:9000"  # socketio / realtime
+      - "${DEV_WATCH_PORT:-6787}:6787"     # asset watcher (livereload)
+      - "${DEV_DEBUGPY_PORT:-5678}:5678"   # debugpy attach (see .vscode/launch.json)
+    environment:
+      SHELL: /bin/bash
+      # Git branches used by scripts/bootstrap-dev.sh
+      FRAPPE_VERSION: ${FRAPPE_VERSION:-version-16}
+      ERPNEXT_VERSION: ${ERPNEXT_VERSION:-version-16}
+      # Used by `make new-site` for --db-root-password
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+
+  # Uncomment to test outgoing mail locally (SMTP on 1025, web UI on 8025).
+  # Then: bench set-config -g mail_server mailpit && bench set-config -g mail_port 1025
+  # mailpit:
+  #   image: axllent/mailpit
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8025:8025"
+  #     - "1025:1025"
+  #   environment:
+  #     MP_SMTP_AUTH_ACCEPT_ANY: 1
+  #     MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  db-data:
+  redis-queue-data:

@@ -1,0 +1,19 @@
+# Image build context should contain only the source of apps/
+.git
+.env
+env/
+logs/
+config/
+archives/
+sites/
+backups/
+**/node_modules
+**/__pycache__
+**/*.pyc
+.vscode/
+.zed/
+.idea/
+.DS_Store
+*.md
+docker-compose*.yml
+Makefile

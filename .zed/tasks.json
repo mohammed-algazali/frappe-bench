@@ -1,0 +1,66 @@
+[
+  {
+    "label": "dev: bootstrap (init bench, first run)",
+    "command": "make",
+    "args": ["bootstrap"],
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "dev: up",
+    "command": "make",
+    "args": ["dev"],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "dev: shell in bench container",
+    "command": "make",
+    "args": ["dev-shell"],
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "dev: bench start (foreground)",
+    "command": "make",
+    "args": ["start"],
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "dev: down",
+    "command": "make",
+    "args": ["dev-down"],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "prod: up",
+    "command": "make",
+    "args": ["up"],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "prod: down",
+    "command": "make",
+    "args": ["down"],
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "prod: follow logs",
+    "command": "make",
+    "args": ["logs"],
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  }
+]

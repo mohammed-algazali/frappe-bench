@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev: bootstrap",
+      "type": "shell",
+      "command": "make bootstrap",
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: up",
+      "type": "shell",
+      "command": "make dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: bench start (foreground)",
+      "type": "shell",
+      "command": "make start",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: down",
+      "type": "shell",
+      "command": "make dev-down",
+      "problemMatcher": []
+    },
+    {
+      "label": "prod: up",
+      "type": "shell",
+      "command": "make up",
+      "problemMatcher": []
+    },
+    {
+      "label": "prod: logs",
+      "type": "shell",
+      "command": "make logs",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
