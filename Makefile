@@ -23,7 +23,7 @@ CUSTOM_IMAGE ?= frappe/erpnext
 CUSTOM_TAG ?= version-16
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap dev dev-down dev-shell dev-logs dev-ps start new-site \
+.PHONY: help bootstrap update-apps dev dev-down dev-shell dev-logs dev-ps start new-site \
         install-app console new-app up down logs ps pull new-site-prod \
         install-app-prod backup image nuke
 
@@ -32,9 +32,13 @@ help: ## List all targets
 
 # --- Development -------------------------------------------------------------
 
-bootstrap: ## One-time: start dev stack + init bench (frappe + erpnext) in container
+bootstrap: ## One-time: start dev stack + init bench (frappe + erpnext + hrms) in container
 	$(DEV) up -d --wait
 	$(DEV) exec bench bash scripts/bootstrap-dev.sh
+
+update-apps: ## Dev: update Frappe apps on current branches without major upgrades
+	$(DEV) up -d --wait
+	$(DEV) exec bench bash scripts/update-apps.sh
 
 dev: ## Start dev stack (db + redis + bench container)
 	$(DEV) up -d --wait
@@ -54,9 +58,9 @@ dev-ps: ## Show dev stack status
 start: ## Run bench start in the foreground (web 8000, socketio 9000) — Ctrl-C stops
 	$(DEV) exec bench bash -c "bench start"
 
-new-site: ## Dev: create a site. Usage: make new-site SITE=dev.localhost
+new-site: ## Dev: create a site with ERPNext and HRMS. Usage: make new-site SITE=dev.localhost
 	@test -n "$(SITE)" || { echo "Usage: make new-site SITE=dev.localhost"; exit 1; }
-	$(DEV) exec bench bash -c 'bench new-site $(SITE) --mariadb-user-host-login-scope=% --db-root-username root --db-root-password "$$DB_ROOT_PASSWORD" --admin-password "$(ADMIN_PASSWORD)" --install-app erpnext && bench use $(SITE)'
+	$(DEV) exec bench bash -c 'bench new-site $(SITE) --mariadb-user-host-login-scope=% --db-root-username root --db-root-password "$$DB_ROOT_PASSWORD" --admin-password "$(ADMIN_PASSWORD)" --install-app erpnext && bench --site $(SITE) install-app hrms && bench use $(SITE)'
 
 install-app: ## Dev: install an app on a site. Usage: make install-app SITE=dev.localhost APP=myapp
 	@test -n "$(SITE)" -a -n "$(APP)" || { echo "Usage: make install-app SITE=dev.localhost APP=myapp"; exit 1; }
@@ -87,9 +91,9 @@ ps: ## Show production stack status
 pull: ## Pull the latest production images
 	$(PROD) pull
 
-new-site-prod: ## Prod: create a site. Usage: make new-site-prod SITE=erp.example.com ADMIN_PASSWORD=secret
+new-site-prod: ## Prod: create a site with ERPNext and HRMS. Usage: make new-site-prod SITE=erp.example.com ADMIN_PASSWORD=secret
 	@test -n "$(SITE)" || { echo "Usage: make new-site-prod SITE=erp.example.com"; exit 1; }
-	$(PROD) exec backend bash -c "wait-for-it -t 120 db:3306 && bench new-site $(SITE) --mariadb-user-host-login-scope=% --db-root-username root --db-root-password \"\$$MYSQL_ROOT_PASSWORD\" --admin-password \"$(ADMIN_PASSWORD)\" --install-app erpnext && echo Site $(SITE) created"
+	$(PROD) exec backend bash -c "wait-for-it -t 120 db:3306 && bench new-site $(SITE) --mariadb-user-host-login-scope=% --db-root-username root --db-root-password \"\$$MYSQL_ROOT_PASSWORD\" --admin-password \"$(ADMIN_PASSWORD)\" --install-app erpnext && bench --site $(SITE) install-app hrms && echo Site $(SITE) created"
 
 install-app-prod: ## Prod: install an app on a site. Usage: make install-app-prod SITE=erp.example.com APP=myapp
 	@test -n "$(SITE)" -a -n "$(APP)" || { echo "Usage: make install-app-prod SITE=erp.example.com APP=myapp"; exit 1; }

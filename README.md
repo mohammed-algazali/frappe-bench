@@ -1,4 +1,4 @@
-# frappe-bench
+# Company Management Bench
 
 A self-contained Frappe project where **this repository IS the bench**: the Docker
 Compose configs, the apps and the sites all live inside `frappe-bench/`.
@@ -24,14 +24,14 @@ frappe-bench/
 ├── docker-compose.prod.yml     # prod stack: configurator/backend/websocket/frontend/queues
 ├── .env.example                # copy to .env (versions, passwords, ports)
 ├── docker/
-│   └── Dockerfile              # builds a custom prod image containing apps/ (optional)
+│   └── Dockerfile              # builds the production image with HRMS and apps/
 ├── scripts/
 │   └── bootstrap-dev.sh        # one-time bench init inside the dev container
 ├── Makefile                    # make dev / bootstrap / new-site / up / backup ...
 ├── sites/
 │   └── common_site_config.json # committed: points the bench at db + redis services
-├── apps/                       # frappe + erpnext fetched by bootstrap (ignored);
-│                               # YOUR custom apps go here and are committed
+├── apps/                       # frappe + erpnext + hrms fetched by bootstrap (ignored);
+│                               # project-owned apps are committed here
 ├── backups/                    # output of `make backup`
 ├── .zed/                       # Zed settings + tasks
 ├── .vscode/                    # VS Code settings, extensions, debug, tasks
@@ -50,9 +50,8 @@ frappe-bench/
 
 ```bash
 cp .env.example .env      # adjust ports/passwords if you like
-make bootstrap            # start db+redis+bench container, then:
-                          #   bench init (frappe v16) + bench get-app erpnext v16
-make new-site SITE=dev.localhost   # creates the site and installs erpnext
+make bootstrap            # start db+redis+bench container, fetch apps, register custom apps
+make new-site SITE=dev.localhost   # creates the site and installs erpnext + hrms
 make start                # runs `bench start` (foreground, Ctrl-C to stop)
 ```
 
@@ -65,7 +64,8 @@ What `make bootstrap` does (idempotent — re-running skips finished steps):
 2. `bash scripts/bootstrap-dev.sh` **inside** the container:
    - `bench init --frappe-branch version-16` into the mounted repo root
    - `bench set-config` for `db_host=db`, redis URLs, socketio port
-   - `bench get-app erpnext --branch version-16`
+   - `bench get-app erpnext --branch version-16` and `bench get-app hrms --branch version-16`
+   - install and register the repository's `arabic_translations` and `better_theme` apps
    - rewrites the `Procfile` web line to `bench serve --port 8000 --host 0.0.0.0`
      so the published port is reachable from your machine
 
@@ -75,13 +75,21 @@ What `make bootstrap` does (idempotent — re-running skips finished steps):
 | -------------------------------- | ---------------------------------------------- |
 | `make dev`                       | start the dev stack                            |
 | `make dev-shell`                 | bash inside the bench container                |
+| `make update-apps`               | back up sites, update apps on current branches, migrate and rebuild |
 | `make start`                     | `bench start` in the foreground                |
-| `make new-site SITE=x.localhost` | create a site + install erpnext + `bench use`  |
+| `make new-site SITE=x.localhost` | create a site + install erpnext and hrms + `bench use` |
 | `make install-app SITE=x APP=y`  | install an app on a site                       |
 | `make console SITE=x.localhost`  | frappe console (`bench --site x console`)      |
 | `make new-app APP=myapp`         | scaffold `apps/myapp` (interactive prompts)    |
 | `make dev-logs` / `make dev-ps`  | follow logs / status                           |
 | `make dev-down`                  | stop the stack (data kept in volumes)          |
+
+`make update-apps` updates Frappe, ERPNext and HRMS on the configured
+`version-N` branches (`FRAPPE_VERSION` and `ERPNEXT_VERSION`). It refuses to
+run if an app is checked out on a different branch, then backs up sites,
+updates requirements, runs migrations and rebuilds assets. It does not pass
+Bench's `--force` option. Commit or stash local changes in app repositories
+before running it.
 
 In Zed, the `.zed/tasks.json` tasks cover most of these (`task: dev: ...` in the
 command palette); in VS Code the same commands are in `.vscode/tasks.json`.
@@ -118,14 +126,11 @@ During development: `bench --site dev.localhost install-app myapp`,
 then restart `bench start`. When it is ready for production:
 
 ```bash
-# 1. point prod at your own image (edit .env):
-#      CUSTOM_IMAGE=frappe-bench
-#      CUSTOM_TAG=version-16
-# 2. build it (copies ./apps into the image and runs bench build):
+# 1. build the configured production image (includes HRMS and copies ./apps):
 make image
-# 3. recreate the prod containers:
+# 2. recreate the prod containers:
 make down && make up
-# 4. install the app on the prod site:
+# 3. install another app on the prod site:
 make install-app-prod SITE=erp.example.com APP=myapp
 ```
 
@@ -155,8 +160,9 @@ Sites are created **manually** (by design):
 
 ```bash
 cp .env.example .env
+make image
 make up
-make new-site-prod SITE=erp.example.com ADMIN_PASSWORD=secret
+make new-site-prod SITE=erp.example.com ADMIN_PASSWORD=secret # installs erpnext + hrms
 # then visit http://localhost:8080 (or set HTTP_PUBLISH_PORT in .env)
 ```
 

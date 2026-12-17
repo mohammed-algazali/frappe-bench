@@ -7,6 +7,9 @@ config/
 archives/
 sites/
 backups/
+apps/frappe/
+apps/erpnext/
+apps/hrms/
 **/node_modules
 **/__pycache__
 **/*.pyc

@@ -4,7 +4,7 @@
 # so everything (apps/, sites/, env/) stays in your project folder.
 #
 # Usage:   make dev        # start the stack
-#          make bootstrap  # first run: init bench + fetch frappe & erpnext
+#          make bootstrap  # first run: init bench + fetch frappe, erpnext & hrms
 #          make dev-shell  # open a shell inside the bench container
 #          make dev-down   # stop the stack
 #

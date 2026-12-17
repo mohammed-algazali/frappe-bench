@@ -8,10 +8,11 @@ config/
 archives/
 node_modules/
 
-# frappe & erpnext are fetched by scripts/bootstrap-dev.sh — do not commit them.
+# frappe, erpnext and hrms are fetched by scripts/bootstrap-dev.sh — do not commit them.
 # Your own custom apps under apps/ ARE committed.
 apps/frappe/
 apps/erpnext/
+apps/hrms/
 
 # Python
 __pycache__/
