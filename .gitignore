@@ -23,6 +23,7 @@ __pycache__/
 # Per-site data is generated at runtime; keep only the shared config
 sites/*
 !sites/common_site_config.json
+!sites/assets/*
 
 # Backup output
 backups/*

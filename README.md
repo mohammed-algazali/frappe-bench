@@ -65,7 +65,7 @@ What `make bootstrap` does (idempotent — re-running skips finished steps):
    - `bench init --frappe-branch version-16` into the mounted repo root
    - `bench set-config` for `db_host=db`, redis URLs, socketio port
    - `bench get-app erpnext --branch version-16` and `bench get-app hrms --branch version-16`
-   - install and register the repository's `arabic_translations` and `better_theme` apps
+   - install and register the repository's `arabic_translations` app
    - rewrites the `Procfile` web line to `bench serve --port 8000 --host 0.0.0.0`
      so the published port is reachable from your machine
 

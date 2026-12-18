@@ -59,7 +59,7 @@ fi
 # --- 5) register project-owned apps --------------------------------------------
 # These app sources are committed in apps/, so install them from their local
 # paths and register them with the bench instead of cloning them from Git.
-for app in arabic_translations better_theme; do
+for app in arabic_translations; do
     echo "==> Installing ${app} ..."
     bench pip install -e "apps/${app}"
     if ! grep -Fxq "${app}" sites/apps.txt; then
